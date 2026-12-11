@@ -32,6 +32,7 @@ const emptyState = {
 
 const plurals = new Intl.PluralRules('ru');
 const activeWords = { one: 'активная задача', few: 'активные задачи', many: 'активных задач' };
+const completedWords = { one: 'выполненная задача', few: 'выполненные задачи', many: 'выполненных задач' };
 const taskWords = { one: 'задача', few: 'задачи', many: 'задач' };
 
 function storageNotice(text) {
@@ -92,7 +93,9 @@ function render() {
   byId('progress-count').textContent = progressText;
   progress.setAttribute('aria-valuetext', progressText);
   byId('progress-percent').textContent = `${stats.percent}%`;
-  byId('active-count').textContent = `${stats.active} ${activeWords[plurals.select(stats.active)]}`;
+  const count = filter === 'completed' ? stats.completed : stats.active;
+  const words = filter === 'completed' ? completedWords : activeWords;
+  byId('active-count').textContent = `${count} ${words[plurals.select(count)]}`;
   ui.filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
 
   const visible = visibleTasks(tasks, filter);
