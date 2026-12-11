@@ -301,10 +301,14 @@ test('счётчик соответствует фильтру и склоняе
   await expect(count).toHaveText('1 выполненная задача');
   await selectFilter(page, 'Активные');
   await expect(count).toHaveText('5 активных задач');
-  await checkbox(page, 'Два').check();
+  await checkbox(page, 'Два').click();
+  await expect(checkbox(page, 'Два')).toHaveCount(0);
+  await expect(count).toHaveText('4 активные задачи');
   await selectFilter(page, 'Выполненные');
+  await expect(checkbox(page, 'Два')).toBeChecked();
   await expect(count).toHaveText('2 выполненные задачи');
-  await checkbox(page, 'Два').uncheck();
+  await checkbox(page, 'Два').click();
+  await expect(checkbox(page, 'Два')).toHaveCount(0);
   await expect(count).toHaveText('1 выполненная задача');
   await selectFilter(page, 'Все');
   for (const title of ['Два', 'Три', 'Четыре', 'Пять']) await checkbox(page, title).check();
