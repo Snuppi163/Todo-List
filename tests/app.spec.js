@@ -274,3 +274,17 @@ test('axe проверяет список и модальное подтверж
     expect(violations).toEqual([]);
   }
 });
+
+test.describe('сенсорный экран', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('задача добавляется, отмечается и фильтруется касаниями', async ({ page }) => {
+    await page.goto('./');
+    await titleInput(page).fill('Задача с телефона');
+    await page.getByRole('button', { name: 'Добавить' }).tap();
+    await checkbox(page, 'Задача с телефона').tap();
+    await page.getByRole('button', { name: 'Выполненные', exact: true }).tap();
+    await expect(checkbox(page, 'Задача с телефона')).toBeChecked();
+    await expect(page.getByRole('progressbar', { name: 'Прогресс выполнения' })).toHaveAttribute('aria-valuetext', '1 из 1 выполнено');
+  });
+});
