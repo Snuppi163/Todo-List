@@ -288,3 +288,29 @@ test.describe('сенсорный экран', () => {
     await expect(page.getByRole('progressbar', { name: 'Прогресс выполнения' })).toHaveAttribute('aria-valuetext', '1 из 1 выполнено');
   });
 });
+
+
+test('счётчик соответствует фильтру и склоняется при изменении числа задач', async ({ page }) => {
+  await page.goto('./');
+  const count = page.locator('#active-count');
+  await selectFilter(page, 'Выполненные');
+  await expect(count).toHaveText('0 выполненных задач');
+  for (const title of ['Один', 'Два', 'Три', 'Четыре', 'Пять', 'Шесть']) await add(page, title);
+  await checkbox(page, 'Один').check();
+  await selectFilter(page, 'Выполненные');
+  await expect(count).toHaveText('1 выполненная задача');
+  await selectFilter(page, 'Активные');
+  await expect(count).toHaveText('5 активных задач');
+  await checkbox(page, 'Два').check();
+  await selectFilter(page, 'Выполненные');
+  await expect(count).toHaveText('2 выполненные задачи');
+  await checkbox(page, 'Два').uncheck();
+  await expect(count).toHaveText('1 выполненная задача');
+  await selectFilter(page, 'Все');
+  for (const title of ['Два', 'Три', 'Четыре', 'Пять']) await checkbox(page, title).check();
+  await selectFilter(page, 'Выполненные');
+  await expect(count).toHaveText('5 выполненных задач');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '5 из 6 выполнено');
+  await selectFilter(page, 'Все');
+  await expect(count).toHaveText('1 активная задача');
+});
