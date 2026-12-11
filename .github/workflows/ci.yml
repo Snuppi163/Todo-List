@@ -40,6 +40,7 @@ jobs:
     permissions:
       contents: read
       pages: write
+      actions: read
       id-token: write
     environment:
       name: github-pages
@@ -72,6 +73,28 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Confirm deployment artifact is visible
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/github-script@v8
+        env:
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        with:
+          script: |
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                ...context.repo, run_id: context.runId, name: process.env.ARTIFACT_NAME
+              })
+              const matches = data.artifacts.filter(a => a.name === process.env.ARTIFACT_NAME && !a.expired)
+              if (matches.length === 1) {
+                core.info('Deployment artifact is available.')
+                return
+              }
+              await new Promise(resolve => setTimeout(resolve, 5000))
+            }
+            core.setFailed('Deployment artifact did not become available.')
       - id: deployment
         if: steps.pages.outputs.enabled == 'true'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
