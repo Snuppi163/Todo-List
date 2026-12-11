@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="486" height="248" viewBox="0 0 486 248" fill="none">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0h20v20" stroke="#bea0cd" stroke-opacity=".12"/></pattern>
+    <linearGradient id="frame" x1="30" x2="486" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".37" stop-color="#fff"/></linearGradient>
+    <linearGradient id="line" x1="8" x2="472" gradientUnits="userSpaceOnUse"><stop stop-color="#ee7062" stop-opacity="0"/><stop offset=".58" stop-color="#ee7062"/><stop offset="1" stop-color="#f8a991" stop-opacity=".48"/></linearGradient>
+    <radialGradient id="wash" cx="376" cy="128" r="189" gradientUnits="userSpaceOnUse"><stop stop-color="#63374d" stop-opacity=".73"/><stop offset="1" stop-color="#63374d" stop-opacity="0"/></radialGradient>
+    <mask id="fade"><rect width="486" height="248" fill="url(#frame)"/></mask>
+  </defs>
+  <rect width="486" height="248" fill="url(#wash)"/>
+  <g mask="url(#fade)">
+    <rect width="486" height="248" fill="url(#grid)"/>
+    <g stroke="#c49ab9" stroke-opacity=".15">
+      <circle cx="340" cy="125" r="38"/><circle cx="340" cy="125" r="66"/><circle cx="340" cy="125" r="94"/><circle cx="340" cy="125" r="121"/>
+      <path d="M340 0v248M190 125h296" stroke-dasharray="3 7"/>
+    </g>
+    <g stroke="url(#line)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 132h180l17-21 25 46 28-83 26 112 46-146 24 155 23-63h106" opacity=".19" stroke-width="10"/>
+      <path d="M11 132h180l17-21 25 46 28-83 26 112 46-146 24 155 23-63h106" stroke-width="2"/>
+      <path d="M133 143h63l12-14 26 45 26-75 27 103 43-132 23 140 30-67h103" stroke-opacity=".25"/>
+    </g>
+    <g fill="#f3a18a"><circle cx="333" cy="40" r="4"/><circle cx="380" cy="132" r="3"/><circle cx="208" cy="111" r="2" fill-opacity=".72"/></g>
+  </g>
+</svg>

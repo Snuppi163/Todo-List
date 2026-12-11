@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="description" content="Ритм — личный список задач с фильтрами и сохранением в браузере.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Ритм — мои задачи</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="site-header frame">
+    <div class="brand"><img src="./assets/mark.svg" alt="" width="37" height="37"> Ритм</div>
+    <time id="today" class="date"></time>
+  </header>
+
+  <main class="frame">
+    <section class="summary" aria-labelledby="page-title">
+      <div class="summary-copy">
+        <h1 id="page-title">Мои задачи</h1>
+        <div class="progress-label">
+          <span id="progress-count" aria-hidden="true">0 из 0 выполнено</span>
+          <span id="progress-percent" aria-hidden="true">0%</span>
+        </div>
+        <progress id="progress" max="1" value="0" aria-label="Прогресс выполнения" aria-valuetext="0 из 0 выполнено"></progress>
+      </div>
+    </section>
+
+    <noscript><p class="notice">Включите JavaScript, чтобы пользоваться списком задач.</p></noscript>
+    <p id="storage-notice" class="notice" role="status" hidden></p>
+
+    <section class="workspace" aria-label="Список задач">
+      <form id="add-form" novalidate>
+        <div class="composer">
+          <svg class="composer-icon icon" aria-hidden="true"><use href="./assets/icons.svg#compose"></use></svg>
+          <label for="new-title" class="sr-only">Новая задача</label>
+          <input id="new-title" name="title" type="text" placeholder="Что нужно сделать?" aria-describedby="add-error" autocomplete="off" required>
+          <button type="submit" class="button button-primary"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus"></use></svg> Добавить</button>
+        </div>
+        <p id="add-error" class="form-error" hidden></p>
+      </form>
+
+      <div class="list-tools">
+        <div class="filters" role="group" aria-label="Фильтр задач">
+          <button type="button" class="filter" data-filter="all" aria-pressed="true" aria-controls="task-list">Все</button>
+          <button type="button" class="filter" data-filter="active" aria-pressed="false" aria-controls="task-list">Активные</button>
+          <button type="button" class="filter" data-filter="completed" aria-pressed="false" aria-controls="task-list">Выполненные</button>
+        </div>
+        <span id="active-count" class="active-count"></span>
+      </div>
+
+      <ul id="task-list" class="task-list" aria-label="Задачи"></ul>
+
+      <div id="empty" class="empty" hidden>
+        <img src="./assets/empty.svg" alt="" width="94" height="76">
+        <h2 id="empty-title"></h2>
+        <p id="empty-description"></p>
+      </div>
+
+      <div id="list-footer" class="list-footer" hidden>
+        <button id="clear-completed" type="button" class="button button-quiet">
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#trash"></use></svg>
+          Удалить выполненные
+        </button>
+      </div>
+    </section>
+
+    <p id="status" class="sr-only" role="status" aria-atomic="true"></p>
+  </main>
+
+  <template id="task-template">
+    <li class="task">
+      <label class="task-toggle">
+        <input type="checkbox" class="task-checkbox">
+        <span class="checkbox-art" aria-hidden="true"><svg class="icon"><use href="./assets/icons.svg#check"></use></svg></span>
+      </label>
+      <span class="task-title"></span>
+      <div class="task-actions">
+        <button type="button" class="icon-button" data-action="edit" title="Редактировать"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#edit"></use></svg></button>
+        <button type="button" class="icon-button delete-button" data-action="delete" title="Удалить"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#trash"></use></svg></button>
+      </div>
+    </li>
+  </template>
+
+  <template id="editor-template">
+    <li class="task is-editing">
+      <form class="editor" novalidate>
+        <label class="sr-only" for="edit-title">Текст задачи</label>
+        <input id="edit-title" name="title" type="text" aria-describedby="edit-error" autocomplete="off" required>
+        <div class="task-actions">
+          <button type="submit" class="icon-button save-button" aria-label="Сохранить изменения" title="Сохранить"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#check"></use></svg></button>
+          <button type="button" class="icon-button" data-action="cancel" aria-label="Отменить редактирование" title="Отменить"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#close"></use></svg></button>
+        </div>
+        <p id="edit-error" class="form-error" hidden></p>
+      </form>
+    </li>
+  </template>
+
+  <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
+    <form method="dialog" class="confirm">
+      <span class="confirm-icon" aria-hidden="true"><svg class="icon"><use href="./assets/icons.svg#trash"></use></svg></span>
+      <h2 id="clear-title">Удалить выполненные?</h2>
+      <p id="clear-description"></p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="button button-secondary" autofocus>Отмена</button>
+        <button type="submit" value="confirm" class="button button-primary">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

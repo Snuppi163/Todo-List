@@ -1,0 +1,77 @@
+name: Tests and GitHub Pages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ritm-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-failures
+          path: test-results/
+          if-no-files-found: ignore
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check whether Pages is enabled
+        id: pages
+        uses: actions/github-script@v8
+        with:
+          script: |
+            try {
+              const { data } = await github.rest.repos.getPages(context.repo)
+              core.setOutput('enabled', data.build_type === 'workflow')
+              if (data.build_type !== 'workflow') core.notice('Select GitHub Actions as the Pages source.')
+            } catch (error) {
+              if (error.status !== 404) throw error
+              core.setOutput('enabled', false)
+              core.notice('Enable GitHub Pages in the repository settings to publish the app.')
+            }
+      - if: steps.pages.outputs.enabled == 'true'
+        uses: actions/configure-pages@v5
+      - name: Prepare site
+        if: steps.pages.outputs.enabled == 'true'
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+          cp -r src assets dist/
+      - if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/deploy-pages@v4
